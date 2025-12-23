@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .loading { opacity: 0.6; pointer-events: none; }
+        .chunk-score { font-size: 0.75rem; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">RAG System</h1>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Main Chat Area -->
+            <div class="lg:col-span-2 space-y-4">
+                <!-- Chat Messages -->
+                <div id="chat-container" class="bg-white rounded-lg shadow p-4 h-96 overflow-y-auto">
+                    <div id="messages" class="space-y-4">
+                        <p class="text-gray-500 text-center">Upload documents and ask questions</p>
+                    </div>
+                </div>
+                
+                <!-- Query Input -->
+                <div class="bg-white rounded-lg shadow p-4">
+                    <div class="flex gap-2">
+                        <input type="text" id="query-input" placeholder="Ask a question..." 
+                            class="flex-1 border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button onclick="submitQuery()" id="query-btn"
+                            class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
+                            Ask
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Retrieved Chunks (Under the Hood) -->
+                <details id="chunks-section" class="bg-white rounded-lg shadow">
+                    <summary class="p-4 cursor-pointer font-medium text-gray-700 hover:bg-gray-50">
+                        Under the Hood - Retrieved Chunks
+                    </summary>
+                    <div id="chunks-container" class="p-4 pt-0 space-y-3">
+                        <p class="text-gray-500 text-sm">Chunks will appear here after a query</p>
+                    </div>
+                </details>
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="space-y-4">
+                <!-- Document Upload -->
+                <div class="bg-white rounded-lg shadow p-4">
+                    <h2 class="font-semibold text-gray-700 mb-3">Upload Documents</h2>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center"
+                        ondrop="handleDrop(event)" ondragover="event.preventDefault()">
+                        <input type="file" id="file-input" accept=".txt,.pdf" class="hidden" onchange="uploadFile()">
+                        <label for="file-input" class="cursor-pointer">
+                            <p class="text-gray-500">Drop .txt or .pdf here</p>
+                            <p class="text-blue-600 text-sm mt-1">or click to browse</p>
+                        </label>
+                    </div>
+                    <div id="upload-status" class="mt-2 text-sm"></div>
+                    
+                    <!-- Document List -->
+                    <div class="mt-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-sm font-medium text-gray-600">Indexed Documents</h3>
+                            <button onclick="clearDocuments()" class="text-xs text-red-600 hover:text-red-800">Clear All</button>
+                        </div>
+                        <div id="doc-list" class="text-sm text-gray-600 space-y-1"></div>
+                    </div>
+                </div>
+                
+                <!-- Settings -->
+                <div class="bg-white rounded-lg shadow p-4">
+                    <h2 class="font-semibold text-gray-700 mb-3">Settings</h2>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="text-sm text-gray-600">Chunk Size</label>
+                            <input type="number" id="chunk-size" value="500" min="100" max="2000"
+                                class="w-full border rounded px-2 py-1 text-sm">
+                        </div>
+                        <div>
+                            <label class="text-sm text-gray-600">Chunk Overlap</label>
+                            <input type="number" id="chunk-overlap" value="50" min="0" max="500"
+                                class="w-full border rounded px-2 py-1 text-sm">
+                        </div>
+                        <div>
+                            <label class="text-sm text-gray-600">Top K Results</label>
+                            <input type="range" id="top-k" value="3" min="1" max="10"
+                                class="w-full" oninput="document.getElementById('top-k-val').textContent=this.value">
+                            <span id="top-k-val" class="text-sm text-gray-500">3</span>
+                        </div>
+                        <div>
+                            <label class="text-sm text-gray-600">Model</label>
+                            <select id="model-select" class="w-full border rounded px-2 py-1 text-sm">
+                                <option value="llama-3.1-8b-instant">llama-3.1-8b-instant (fastest)</option>
+                                <option value="llama-3.1-70b-versatile">llama-3.1-70b-versatile</option>
+                                <option value="mixtral-8x7b-32768">mixtral-8x7b-32768</option>
+                            </select>
+                        </div>
+                        <button onclick="saveSettings()" 
+                            class="w-full bg-gray-600 text-white py-1 rounded text-sm hover:bg-gray-700">
+                            Save Settings
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Feedback History -->
+                <details class="bg-white rounded-lg shadow">
+                    <summary class="p-4 cursor-pointer font-medium text-gray-700 hover:bg-gray-50">
+                        Feedback History
+                    </summary>
+                    <div id="feedback-container" class="p-4 pt-0 max-h-48 overflow-y-auto">
+                        <p class="text-gray-500 text-sm">No feedback yet</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = '';
+        let lastQueryResult = null;
+
+        async function init() {
+            await loadSettings();
+            await loadDocuments();
+            await loadFeedback();
+        }
+
+        async function loadSettings() {
+            try {
+                const res = await fetch(API + '/api/settings');
+                const data = await res.json();
+                document.getElementById('chunk-size').value = data.chunk_size;
+                document.getElementById('chunk-overlap').value = data.chunk_overlap;
+                document.getElementById('top-k').value = data.top_k;
+                document.getElementById('top-k-val').textContent = data.top_k;
+                document.getElementById('model-select').value = data.model;
+            } catch (e) {
+                console.error('Failed to load settings:', e);
+            }
+        }
+
+        async function saveSettings() {
+            const settings = {
+                chunk_size: parseInt(document.getElementById('chunk-size').value),
+                chunk_overlap: parseInt(document.getElementById('chunk-overlap').value),
+                top_k: parseInt(document.getElementById('top-k').value),
+                model: document.getElementById('model-select').value
+            };
+            try {
+                const res = await fetch(API + '/api/settings', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(settings)
+                });
+                if (res.ok) {
+                    showStatus('upload-status', 'Settings saved', 'green');
+                }
+            } catch (e) {
+                showStatus('upload-status', 'Failed to save settings', 'red');
+            }
+        }
+
+        async function loadDocuments() {
+            try {
+                const res = await fetch(API + '/api/documents');
+                const data = await res.json();
+                const container = document.getElementById('doc-list');
+                if (data.documents.length === 0) {
+                    container.innerHTML = '<p class="text-gray-400">No documents indexed</p>';
+                } else {
+                    container.innerHTML = data.documents.map(d => 
+                        `<div class="flex items-center gap-2"><span class="w-2 h-2 bg-green-500 rounded-full"></span>${d}</div>`
+                    ).join('');
+                }
+            } catch (e) {
+                console.error('Failed to load documents:', e);
+            }
+        }
+
+        async function uploadFile() {
+            const input = document.getElementById('file-input');
+            if (!input.files[0]) return;
+            
+            const formData = new FormData();
+            formData.append('file', input.files[0]);
+            
+            showStatus('upload-status', 'Uploading...', 'blue');
+            
+            try {
+                const res = await fetch(API + '/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showStatus('upload-status', 
+                        `Indexed: ${data.details.num_chunks} chunks (size: ${data.details.chunk_size})`, 'green');
+                    await loadDocuments();
+                } else {
+                    showStatus('upload-status', data.detail || 'Upload failed', 'red');
+                }
+            } catch (e) {
+                showStatus('upload-status', 'Upload failed: ' + e.message, 'red');
+            }
+            input.value = '';
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            const input = document.getElementById('file-input');
+            input.files = e.dataTransfer.files;
+            uploadFile();
+        }
+
+        async function clearDocuments() {
+            if (!confirm('Clear all indexed documents?')) return;
+            try {
+                await fetch(API + '/api/documents', {method: 'DELETE'});
+                await loadDocuments();
+                showStatus('upload-status', 'Documents cleared', 'green');
+            } catch (e) {
+                showStatus('upload-status', 'Failed to clear', 'red');
+            }
+        }
+
+        async function submitQuery() {
+            const input = document.getElementById('query-input');
+            const query = input.value.trim();
+            if (!query) return;
+            
+            const btn = document.getElementById('query-btn');
+            btn.classList.add('loading');
+            btn.textContent = '...';
+            
+            addMessage(query, 'user');
+            input.value = '';
+            
+            try {
+                const res = await fetch(API + '/api/query', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({query})
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    lastQueryResult = data;
+                    addMessage(data.response, 'assistant', true);
+                    displayChunks(data.retrieved_chunks, data.settings_used);
+                } else {
+                    addMessage('Error: ' + (data.detail || 'Query failed'), 'error');
+                }
+            } catch (e) {
+                addMessage('Error: ' + e.message, 'error');
+            }
+            
+            btn.classList.remove('loading');
+            btn.textContent = 'Ask';
+        }
+
+        function addMessage(text, type, showFeedback = false) {
+            const container = document.getElementById('messages');
+            if (container.querySelector('.text-gray-500.text-center')) {
+                container.innerHTML = '';
+            }
+            
+            const div = document.createElement('div');
+            div.className = type === 'user' 
+                ? 'bg-blue-100 p-3 rounded-lg ml-8' 
+                : type === 'error'
+                ? 'bg-red-100 p-3 rounded-lg mr-8'
+                : 'bg-gray-100 p-3 rounded-lg mr-8';
+            
+            div.innerHTML = `<p class="text-sm ${type === 'error' ? 'text-red-700' : 'text-gray-800'}">${text}</p>`;
+            
+            if (showFeedback) {
+                const feedbackDiv = document.createElement('div');
+                feedbackDiv.className = 'mt-2 flex gap-2';
+                feedbackDiv.innerHTML = `
+                    <button onclick="submitFeedback('positive')" class="text-xs px-2 py-1 bg-green-100 rounded hover:bg-green-200">Helpful</button>
+                    <button onclick="submitFeedback('negative')" class="text-xs px-2 py-1 bg-red-100 rounded hover:bg-red-200">Not Helpful</button>
+                `;
+                div.appendChild(feedbackDiv);
+            }
+            
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function displayChunks(chunks, settings) {
+            const container = document.getElementById('chunks-container');
+            if (!chunks || chunks.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-sm">No chunks retrieved</p>';
+                return;
+            }
+            
+            let html = `<p class="text-xs text-gray-400 mb-2">Model: ${settings.model} | Top-K: ${settings.top_k}</p>`;
+            chunks.forEach((chunk, i) => {
+                const scoreColor = chunk.score < 0.5 ? 'green' : chunk.score < 1 ? 'yellow' : 'red';
+                html += `
+                    <div class="border rounded p-2 text-sm">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-medium text-gray-600">Chunk ${i + 1}</span>
+                            <span class="chunk-score px-2 py-0.5 rounded bg-${scoreColor}-100 text-${scoreColor}-700">
+                                Score: ${chunk.score.toFixed(3)}
+                            </span>
+                        </div>
+                        <p class="text-xs text-gray-400 mb-1">Source: ${chunk.source}</p>
+                        <p class="text-gray-700 text-xs">${chunk.content.substring(0, 200)}${chunk.content.length > 200 ? '...' : ''}</p>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        async function submitFeedback(rating) {
+            if (!lastQueryResult) return;
+            
+            try {
+                await fetch(API + '/api/feedback', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        query: lastQueryResult.query,
+                        response: lastQueryResult.response,
+                        chunks: lastQueryResult.retrieved_chunks,
+                        rating: rating
+                    })
+                });
+                showStatus('upload-status', 'Feedback recorded', 'green');
+                await loadFeedback();
+            } catch (e) {
+                console.error('Failed to submit feedback:', e);
+            }
+        }
+
+        async function loadFeedback() {
+            try {
+                const res = await fetch(API + '/api/feedback');
+                const data = await res.json();
+                const container = document.getElementById('feedback-container');
+                
+                if (data.feedback.length === 0) {
+                    container.innerHTML = '<p class="text-gray-500 text-sm">No feedback yet</p>';
+                    return;
+                }
+                
+                container.innerHTML = data.feedback.slice(-10).reverse().map(f => `
+                    <div class="border-b py-2 text-xs">
+                        <span class="inline-block px-1 rounded ${f.rating === 'positive' ? 'bg-green-100' : 'bg-red-100'}">
+                            ${f.rating}
+                        </span>
+                        <p class="text-gray-600 mt-1 truncate">${f.query}</p>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('Failed to load feedback:', e);
+            }
+        }
+
+        function showStatus(elementId, message, color) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.className = `mt-2 text-sm text-${color}-600`;
+            setTimeout(() => { el.textContent = ''; }, 3000);
+        }
+
+        document.getElementById('query-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') submitQuery();
+        });
+
+        init();
+    </script>
+</body>
+</html>

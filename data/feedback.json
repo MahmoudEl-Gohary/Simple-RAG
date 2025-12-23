@@ -1,0 +1,71 @@
+[
+  {
+    "timestamp": "2025-12-23T21:01:39.836158",
+    "query": "what is machine learning",
+    "response": "Machine Learning (ML) is a subset of artificial intelligence that enables systems to learn and improve from experience without being explicitly programmed. It focuses on developing computer programs that can access data and use it to learn for themselves.",
+    "chunks": [
+      {
+        "content": "# Machine Learning and AI\n\n## Introduction to Machine Learning\n\nMachine Learning (ML) is a subset of artificial intelligence that enables systems to learn and improve from experience without being explicitly programmed. It focuses on developing computer programs that can access data and use it to learn for themselves.\n\n## Types of Machine Learning\n\n### 1. Supervised Learning\nSupervised learning uses labeled datasets to train algorithms to classify data or predict outcomes. The algorithm learns f",
+        "source": "machine_learning.txt",
+        "score": 0.4915279746055603
+      },
+      {
+        "content": "crucial for traditional machine learning algorithms.\n\n## Popular ML Algorithms\n\n1. **Linear Regression**: Predicts continuous values\n2. **Logistic Regression**: Binary and multiclass classification\n3. **Decision Trees**: Tree-like models for classification and regression\n4. **Random Forests**: Ensemble of decision trees\n5. **Support Vector Machines**: Powerful classification algorithm\n6. **K-Nearest Neighbors**: Instance-based learning\n7. **Neural Networks**: Deep learning models\n\n## Application",
+        "source": "machine_learning.txt",
+        "score": 0.8594719171524048
+      },
+      {
+        "content": "y data or predict outcomes. The algorithm learns from the training data and applies that knowledge to new, unseen data.\n\nExamples include:\n- Image classification\n- Spam detection\n- Price prediction\n- Medical diagnosis\n\n### 2. Unsupervised Learning\nUnsupervised learning uses unlabeled data to discover patterns and relationships. The system tries to learn the underlying structure of the data without predefined labels.\n\nExamples include:\n- Customer segmentation\n- Anomaly detection\n- Recommendation ",
+        "source": "machine_learning.txt",
+        "score": 0.9777317047119141
+      }
+    ],
+    "rating": "positive"
+  },
+  {
+    "timestamp": "2025-12-23T21:11:21.069589",
+    "query": "what is machine learning",
+    "response": "Machine Learning (ML) is a subset of artificial intelligence that enables systems to learn and improve from experience without being explicitly programmed. It focuses on developing computer programs that can access data and use it to learn for themselves.",
+    "chunks": [
+      {
+        "content": "# Machine Learning and AI\n\n## Introduction to Machine Learning\n\nMachine Learning (ML) is a subset of artificial intelligence that enables systems to learn and improve from experience without being explicitly programmed. It focuses on developing computer programs that can access data and use it to learn for themselves.\n\n## Types of Machine Learning\n\n### 1. Supervised Learning\nSupervised learning uses labeled datasets to train algorithms to classify data or predict outcomes. The algorithm learns f",
+        "source": "machine_learning.txt",
+        "score": 0.4915279746055603
+      },
+      {
+        "content": "crucial for traditional machine learning algorithms.\n\n## Popular ML Algorithms\n\n1. **Linear Regression**: Predicts continuous values\n2. **Logistic Regression**: Binary and multiclass classification\n3. **Decision Trees**: Tree-like models for classification and regression\n4. **Random Forests**: Ensemble of decision trees\n5. **Support Vector Machines**: Powerful classification algorithm\n6. **K-Nearest Neighbors**: Instance-based learning\n7. **Neural Networks**: Deep learning models\n\n## Application",
+        "source": "machine_learning.txt",
+        "score": 0.8594719171524048
+      },
+      {
+        "content": "y data or predict outcomes. The algorithm learns from the training data and applies that knowledge to new, unseen data.\n\nExamples include:\n- Image classification\n- Spam detection\n- Price prediction\n- Medical diagnosis\n\n### 2. Unsupervised Learning\nUnsupervised learning uses unlabeled data to discover patterns and relationships. The system tries to learn the underlying structure of the data without predefined labels.\n\nExamples include:\n- Customer segmentation\n- Anomaly detection\n- Recommendation ",
+        "source": "machine_learning.txt",
+        "score": 0.9777317047119141
+      }
+    ],
+    "rating": "positive"
+  },
+  {
+    "timestamp": "2025-12-23T21:11:23.796864",
+    "query": "what is machine learning",
+    "response": "Machine Learning (ML) is a subset of artificial intelligence that enables systems to learn and improve from experience without being explicitly programmed. It focuses on developing computer programs that can access data and use it to learn for themselves.",
+    "chunks": [
+      {
+        "content": "# Machine Learning and AI\n\n## Introduction to Machine Learning\n\nMachine Learning (ML) is a subset of artificial intelligence that enables systems to learn and improve from experience without being explicitly programmed. It focuses on developing computer programs that can access data and use it to learn for themselves.\n\n## Types of Machine Learning\n\n### 1. Supervised Learning\nSupervised learning uses labeled datasets to train algorithms to classify data or predict outcomes. The algorithm learns f",
+        "source": "machine_learning.txt",
+        "score": 0.4915279746055603
+      },
+      {
+        "content": "crucial for traditional machine learning algorithms.\n\n## Popular ML Algorithms\n\n1. **Linear Regression**: Predicts continuous values\n2. **Logistic Regression**: Binary and multiclass classification\n3. **Decision Trees**: Tree-like models for classification and regression\n4. **Random Forests**: Ensemble of decision trees\n5. **Support Vector Machines**: Powerful classification algorithm\n6. **K-Nearest Neighbors**: Instance-based learning\n7. **Neural Networks**: Deep learning models\n\n## Application",
+        "source": "machine_learning.txt",
+        "score": 0.8594719171524048
+      },
+      {
+        "content": "y data or predict outcomes. The algorithm learns from the training data and applies that knowledge to new, unseen data.\n\nExamples include:\n- Image classification\n- Spam detection\n- Price prediction\n- Medical diagnosis\n\n### 2. Unsupervised Learning\nUnsupervised learning uses unlabeled data to discover patterns and relationships. The system tries to learn the underlying structure of the data without predefined labels.\n\nExamples include:\n- Customer segmentation\n- Anomaly detection\n- Recommendation ",
+        "source": "machine_learning.txt",
+        "score": 0.9777317047119141
+      }
+    ],
+    "rating": "positive"
+  }
+]
